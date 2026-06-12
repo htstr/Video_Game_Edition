@@ -1,5 +1,5 @@
 // Hitster PWA – Service Worker
-const CACHE_NAME = 'hitster-v1';
+const CACHE_NAME = 'hitster-v2';
 const BASE = self.registration.scope;
 const ASSETS = [
   BASE,
