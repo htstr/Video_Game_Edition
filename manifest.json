@@ -2,7 +2,7 @@
   "name": "Hitster – Video Game Edition",
   "short_name": "Hitster Games",
   "description": "Spotify-QR-Scanner für das Partyspiel Hitster – Video Game Edition",
-  "start_url": "/?source=pwa",
+  "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#070814",
