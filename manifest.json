@@ -1,0 +1,33 @@
+{
+  "name": "Hitster – Video Game Edition",
+  "short_name": "Hitster Games",
+  "description": "Spotify-QR-Scanner für das Partyspiel Hitster – Video Game Edition",
+  "start_url": "/?source=pwa",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070814",
+  "theme_color": "#070814",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["games", "entertainment"]
+}
