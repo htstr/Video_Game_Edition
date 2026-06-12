@@ -1,12 +1,12 @@
 // Hitster PWA – Service Worker
 const CACHE_NAME = 'hitster-v1';
+const BASE = self.registration.scope;
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon.svg',
-  'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap'
-];
+  BASE,
+  BASE + 'index.html',
+  BASE + 'manifest.json',
+  BASE + 'icon.svg'
+  ];
 
 // Install: cache all core assets
 self.addEventListener('install', event => {
