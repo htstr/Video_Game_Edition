@@ -1,56 +1,49 @@
-// Hitster PWA – Service Worker
-const CACHE_NAME = 'hitster-v2';
-const BASE = self.registration.scope;
+// Hitster PWA – Service Worker v3
+const CACHE = 'hitster-v3';
+const BASE  = self.registration.scope;   // e.g. https://htstr.github.io/Video_Game_Edition/
+
 const ASSETS = [
   BASE,
   BASE + 'index.html',
   BASE + 'manifest.json',
-  BASE + 'icon.svg'
-  ];
+  BASE + 'icon.svg',
+  'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js',
+  'https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap'
+];
 
-// Install: cache all core assets
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(ASSETS).catch(() => {
-        // Font CDN may fail in some environments – ignore
-        return cache.addAll(['/', '/index.html', '/manifest.json', '/icon.svg']);
-      });
-    })
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c =>
+      // Add assets one by one so one failure doesn't block all
+      Promise.allSettled(ASSETS.map(url => c.add(url)))
+    )
   );
   self.skipWaiting();
 });
 
-// Activate: clean up old caches
-self.addEventListener('activate', event => {
-  event.waitUntil(
+self.addEventListener('activate', e => {
+  e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
-// Fetch: cache-first for our assets, network-first for Spotify
-self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-
-  // Spotify URLs → network only (don't cache)
-  if (url.hostname.includes('spotify.com') || url.hostname.includes('google')) {
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  // Never intercept Spotify or external auth
+  if (!url.origin.includes('github.io') && !url.hostname.includes('jsdelivr') && !url.hostname.includes('googleapis'))
     return;
-  }
-
-  // Our assets → cache first, fall back to network
-  event.respondWith(
-    caches.match(event.request).then(cached => {
+  e.respondWith(
+    caches.match(e.request).then(cached => {
       if (cached) return cached;
-      return fetch(event.request).then(response => {
-        // Only cache successful same-origin responses
-        if (response.ok && url.origin === self.location.origin) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+      return fetch(e.request).then(res => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
         }
-        return response;
+        return res;
       });
     })
   );

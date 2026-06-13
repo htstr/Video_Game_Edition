@@ -9,7 +9,7 @@ QR-Codes auf den Spielkarten verlinken auf diese App mit einem
 Spotify-Suchlink als Parameter:
 
 ```
-https://htstr.github.io/Video_Game_Edition/?s=https%3A%2F%2Fopen.spotify.com%2Fsearch%2F...
+https://DEIN-USERNAME.github.io/hitster/?s=https%3A%2F%2Fopen.spotify.com%2Fsearch%2F...
 ```
 
 Die App zeigt einen dramatischen **3-2-1-Countdown**, öffnet dann
@@ -34,12 +34,12 @@ spicken kann.
 Erstelle QR-Codes mit diesem URL-Schema:
 
 ```
-https://htstr.github.io/Video_Game_Edition/?s=SPOTIFY_URL_ENCODED
+https://DEIN-USERNAME.github.io/hitster/?s=SPOTIFY_URL_ENCODED
 ```
 
 **Beispiel:**
 ```
-https://htstr.github.io/Video_Game_Edition/?s=https%3A%2F%2Fopen.spotify.com%2Fsearch%2FSkyrim%2520Main%2520Theme
+https://meinname.github.io/hitster/?s=https%3A%2F%2Fopen.spotify.com%2Fsearch%2FSkyrim%2520Main%2520Theme
 ```
 
 URL-Encoding-Tool: https://www.urlencoder.org

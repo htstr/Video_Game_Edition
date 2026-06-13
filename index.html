@@ -2,847 +2,615 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#070814">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Hitster Games">
-  <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <title>Hitster – Video Game Edition</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#070814;--bg1:#0e1025;--bg2:#151830;
+  --ph:#00ff95;--ph2:#00c975;--danger:#ff3d71;--gold:#ffd700;
+  --dim:#2a3050;--text:#c8d0e7;--text2:#6070a0;
+  --r:8px;--pixel:'Press Start 2P',monospace;--body:'Inter',sans-serif;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--text);
+  font-family:var(--body);-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.09) 3px,rgba(0,0,0,.09) 4px);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9001;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5) 100%);}
 
-  <style>
-    /* ── Reset & Root ────────────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg0:       #070814;
-      --bg1:       #0e1025;
-      --bg2:       #151830;
-      --phosphor:  #00ff95;
-      --phosphor2: #00c975;
-      --danger:    #ff3d71;
-      --gold:      #ffd700;
-      --dim:       #3a4060;
-      --text:      #c8d0e7;
-      --text2:     #6070a0;
-      --radius:    6px;
-      --font-pixel: 'Press Start 2P', monospace;
-      --font-body:  'Inter', system-ui, sans-serif;
-    }
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:max(var(--st),20px) 24px max(var(--sb),20px);
+  opacity:0;pointer-events:none;transition:opacity .25s;gap:18px;}
+.screen.active{opacity:1;pointer-events:all;}
+.back{position:absolute;top:calc(var(--st) + 12px);left:16px;background:none;border:none;
+  color:var(--text2);font-size:22px;cursor:pointer;padding:10px;z-index:10;line-height:1;}
 
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-      background: var(--bg0);
-      color: var(--text);
-      font-family: var(--font-body);
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
+/* ── HOME ── */
+.gamepad{font-size:58px;animation:float 3s ease-in-out infinite;
+  filter:drop-shadow(0 0 10px var(--ph));}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.logo{font-family:var(--pixel);font-size:clamp(20px,5.5vw,28px);color:var(--ph);text-align:center;
+  line-height:1.5;text-shadow:0 0 8px var(--ph),0 0 24px var(--ph2);}
+.logo-sub{font-family:var(--pixel);font-size:clamp(7px,2vw,10px);color:var(--text2);
+  text-align:center;letter-spacing:.14em;margin-top:6px;}
+.divider{width:100%;max-width:340px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--dim),transparent);}
 
-    /* ── CRT Scanline overlay ────────────────────────────────────── */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9000;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 3px,
-        rgba(0,0,0,.10) 3px,
-        rgba(0,0,0,.10) 4px
-      );
-    }
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  max-width:340px;padding:15px 20px;border:none;border-radius:var(--r);cursor:pointer;
+  font-family:var(--pixel);font-size:clamp(9px,2.4vw,11px);letter-spacing:.07em;
+  transition:transform .1s,filter .15s;}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:var(--ph);color:var(--bg0);
+  box-shadow:0 0 18px rgba(0,255,149,.28),0 4px 14px rgba(0,0,0,.4);}
+.btn-ghost{background:var(--bg1);color:var(--text2);border:1px solid var(--dim);
+  font-size:12px;font-family:var(--body);font-weight:600;}
 
-    /* Vignette */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9001;
-      background: radial-gradient(ellipse at center,
-        transparent 60%,
-        rgba(0,0,0,.55) 100%);
-    }
+/* ── SCANNER ── */
+#screen-scanner{padding:0;gap:0;background:#000;}
+.scanner-bar{position:absolute;top:0;left:0;right:0;
+  padding:calc(var(--st) + 12px) 16px 12px;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(to bottom,rgba(7,8,20,.9),transparent);z-index:20;}
+.scanner-bar p{font-family:var(--pixel);font-size:10px;color:var(--ph);letter-spacing:.12em;
+  text-shadow:0 0 8px var(--ph);}
+.vf{position:relative;width:100%;height:100%;overflow:hidden;flex:1;}
+#scan-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+#scan-canvas{display:none;}
 
-    /* ── Shared screen base ──────────────────────────────────────── */
-    .screen {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 24px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .3s ease;
-    }
-    .screen.active {
-      opacity: 1;
-      pointer-events: all;
-    }
+/* scan frame */
+.sframe{position:absolute;top:50%;left:50%;
+  width:calc(min(62vw, 52vh));height:calc(min(62vw, 52vh));
+  transform:translate(-50%,-58%);
+  box-shadow:0 0 0 9999px rgba(7,8,20,.6);z-index:10;border-radius:10px;}
+.c{position:absolute;width:26px;height:26px;}
+.c-tl{top:-2px;left:-2px;border-top:3px solid var(--ph);border-left:3px solid var(--ph);border-radius:8px 0 0 0;box-shadow:-1px -1px 8px var(--ph);}
+.c-tr{top:-2px;right:-2px;border-top:3px solid var(--ph);border-right:3px solid var(--ph);border-radius:0 8px 0 0;box-shadow:1px -1px 8px var(--ph);}
+.c-bl{bottom:-2px;left:-2px;border-bottom:3px solid var(--ph);border-left:3px solid var(--ph);border-radius:0 0 0 8px;box-shadow:-1px 1px 8px var(--ph);}
+.c-br{bottom:-2px;right:-2px;border-bottom:3px solid var(--ph);border-right:3px solid var(--ph);border-radius:0 0 8px 0;box-shadow:1px 1px 8px var(--ph);}
+.sline{position:absolute;left:8px;right:8px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--ph),var(--ph),transparent);
+  box-shadow:0 0 8px var(--ph),0 0 16px var(--ph2);
+  animation:sweep 2.2s cubic-bezier(.4,0,.6,1) infinite;}
+@keyframes sweep{0%{top:8px;opacity:0}5%{opacity:1}50%{top:calc(100% - 10px)}95%{opacity:1}100%{top:8px;opacity:0}}
 
-    /* ── Phosphor glow utility ───────────────────────────────────── */
-    .glow {
-      text-shadow:
-        0 0 8px  var(--phosphor),
-        0 0 20px var(--phosphor),
-        0 0 40px var(--phosphor2);
-    }
-    .glow-danger {
-      text-shadow:
-        0 0 8px  var(--danger),
-        0 0 20px var(--danger),
-        0 0 40px var(--danger);
-    }
+.scanner-bottom{position:absolute;bottom:0;left:0;right:0;
+  padding:16px 24px calc(var(--sb) + 20px);
+  background:linear-gradient(to top,rgba(7,8,20,.9),transparent);
+  display:flex;flex-direction:column;align-items:center;gap:8px;z-index:20;}
+#scan-status{font-family:var(--pixel);font-size:9px;color:var(--ph);
+  letter-spacing:.12em;text-shadow:0 0 8px var(--ph);text-align:center;}
+#scan-status.warn{color:var(--danger);text-shadow:0 0 8px var(--danger);}
+#scan-status.ok{color:var(--gold);text-shadow:0 0 12px var(--gold);}
+.perm-hint{font-size:12px;color:var(--text2);text-align:center;line-height:1.5;
+  display:none;margin-top:4px;}
+.perm-hint a{color:var(--ph);text-decoration:none;}
 
-    /* ══════════════════════════════════════════════════════════════
-       SCREEN 1 – HOME
-    ══════════════════════════════════════════════════════════════ */
-    #screen-home { background: var(--bg0); gap: 28px; }
+/* ── COUNTDOWN ── */
+#screen-countdown{background:var(--bg0);}
+.eyebrow{font-family:var(--pixel);font-size:9px;color:var(--text2);letter-spacing:.18em;}
+#cnt-num{font-family:var(--pixel);font-size:clamp(110px,32vw,180px);color:var(--ph);
+  line-height:1;text-shadow:0 0 12px var(--ph),0 0 40px var(--ph),0 0 80px var(--ph2);
+  animation:flicker 5s infinite;}
+#cnt-num.flash{animation:pop .32s ease-out forwards,flicker 5s infinite;}
+#cnt-go{display:none;font-family:var(--pixel);font-size:clamp(70px,20vw,130px);
+  color:var(--gold);text-shadow:0 0 12px var(--gold),0 0 40px #ffa500;
+  animation:go-pop .5s cubic-bezier(.17,.67,.35,1.3) forwards;}
+@keyframes pop{0%{transform:scale(1.4)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes go-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes flicker{0%,100%{opacity:1}97%{opacity:1}97.5%{opacity:.8}98.2%{opacity:1}99%{opacity:.9}99.5%{opacity:1}}
+#cnt-sub{font-size:12px;color:var(--text2);font-family:var(--pixel);letter-spacing:.1em;
+  text-align:center;min-height:18px;}
+.prog-wrap{width:min(260px,78vw);height:3px;background:var(--bg2);border-radius:2px;overflow:hidden;}
+#cnt-prog{height:100%;background:var(--ph);box-shadow:0 0 6px var(--ph);transition:width 1s linear;}
 
-    .logo-mark {
-      font-family: var(--font-pixel);
-      font-size: clamp(22px, 6vw, 32px);
-      color: var(--phosphor);
-      letter-spacing: .06em;
-      text-align: center;
-      line-height: 1.6;
-      class: glow;
-      text-shadow:
-        0 0 8px var(--phosphor),
-        0 0 24px var(--phosphor2);
-    }
-    .logo-sub {
-      font-family: var(--font-pixel);
-      font-size: clamp(8px, 2.5vw, 11px);
-      color: var(--text2);
-      text-align: center;
-      letter-spacing: .12em;
-      margin-top: 8px;
-    }
+/* ── LAUNCH ── */
+#screen-launch{background:#000;}
+.eq{display:flex;align-items:flex-end;gap:5px;height:44px;}
+.eq-b{width:7px;background:var(--ph);border-radius:2px 2px 0 0;
+  box-shadow:0 0 5px var(--ph);
+  animation:eq var(--d,.8s) ease-in-out infinite alternate;}
+.eq-b:nth-child(1){--d:.65s;height:28%}.eq-b:nth-child(2){--d:.5s;height:72%}
+.eq-b:nth-child(3){--d:.85s;height:45%}.eq-b:nth-child(4){--d:.6s;height:88%}
+.eq-b:nth-child(5){--d:.75s;height:40%}.eq-b:nth-child(6){--d:.42s;height:78%}
+.eq-b:nth-child(7){--d:.7s;height:32%}
+@keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+.launch-title{font-family:var(--pixel);font-size:clamp(14px,4vw,20px);color:var(--ph);
+  letter-spacing:.1em;text-shadow:0 0 8px var(--ph),0 0 24px var(--ph2);text-align:center;}
+.launch-sub{font-size:13px;color:#555;text-align:center;max-width:280px;line-height:1.65;}
+.spt-btn{display:flex;align-items:center;justify-content:center;gap:12px;
+  background:#1db954;color:#000;border:none;border-radius:32px;
+  padding:16px 36px;font-weight:700;font-size:16px;cursor:pointer;
+  box-shadow:0 0 28px rgba(29,185,84,.4);transition:filter .15s,transform .1s;width:100%;max-width:300px;}
+.spt-btn:active{transform:scale(.96);}
+.spt-btn svg{width:22px;height:22px;flex-shrink:0;}
+.spt-btn:disabled{opacity:.6;cursor:default;}
+.launch-note{font-size:11px;color:#333;text-align:center;max-width:260px;line-height:1.5;}
+.launch-note a{color:#1db954;}
+#btn-reset{background:transparent;border:1px solid #1a1a1a;color:#252525;
+  border-radius:20px;padding:9px 22px;font-size:11px;cursor:pointer;font-family:var(--body);
+  transition:border-color .3s,color .3s;}
+#btn-reset:hover,#btn-reset:active{border-color:#444;color:#444;}
 
-    /* Animated pixel gamepad */
-    .gamepad {
-      font-size: 64px;
-      animation: float 3s ease-in-out infinite;
-      filter: drop-shadow(0 0 12px var(--phosphor));
-    }
-    @keyframes float {
-      0%,100% { transform: translateY(0); }
-      50%      { transform: translateY(-10px); }
-    }
+/* ── MANUAL ── */
+#screen-manual{background:var(--bg0);}
+.manual-title{font-family:var(--pixel);font-size:11px;color:var(--ph);letter-spacing:.12em;}
+.url-inp{width:100%;max-width:340px;padding:13px 16px;background:var(--bg1);
+  border:1px solid var(--dim);border-radius:var(--r);color:var(--text);
+  font-family:var(--body);font-size:13px;outline:none;transition:border-color .2s;}
+.url-inp:focus{border-color:var(--ph);}
+.url-inp::placeholder{color:var(--text2);}
 
-    .home-desc {
-      font-size: 13px;
-      color: var(--text2);
-      text-align: center;
-      max-width: 320px;
-      line-height: 1.65;
-    }
+/* ── PERMISSIONS SCREEN ── */
+#screen-perm{background:var(--bg0);overflow-y:auto;justify-content:flex-start;
+  padding-top:max(calc(var(--st) + 56px), 72px);}
+.perm-title{font-family:var(--pixel);font-size:11px;color:var(--ph);letter-spacing:.12em;
+  text-align:center;margin-bottom:4px;}
+.perm-section{width:100%;max-width:360px;background:var(--bg1);border:1px solid var(--dim);
+  border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.perm-section h3{font-family:var(--pixel);font-size:9px;color:var(--text);
+  letter-spacing:.1em;margin-bottom:12px;}
+.perm-step{display:flex;gap:10px;margin-bottom:10px;font-size:12px;color:var(--text2);line-height:1.6;}
+.perm-step-n{flex-shrink:0;width:20px;height:20px;background:var(--dim);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--text);}
 
-    /* Divider */
-    .divider {
-      width: 100%;
-      max-width: 320px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--dim), transparent);
-    }
-
-    /* Manual input form */
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-      max-width: 360px;
-    }
-    .input-label {
-      font-size: 10px;
-      font-family: var(--font-pixel);
-      color: var(--text2);
-      letter-spacing: .1em;
-    }
-    .url-input {
-      width: 100%;
-      padding: 13px 16px;
-      background: var(--bg1);
-      border: 1px solid var(--dim);
-      border-radius: var(--radius);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 13px;
-      outline: none;
-      transition: border-color .2s;
-    }
-    .url-input:focus { border-color: var(--phosphor); }
-    .url-input::placeholder { color: var(--text2); }
-
-    /* Buttons */
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      max-width: 360px;
-      padding: 16px 24px;
-      border: none;
-      border-radius: var(--radius);
-      font-family: var(--font-pixel);
-      font-size: clamp(9px, 2.5vw, 11px);
-      letter-spacing: .08em;
-      cursor: pointer;
-      transition: transform .1s, box-shadow .2s;
-    }
-    .btn:active { transform: scale(.97); }
-
-    .btn-primary {
-      background: var(--phosphor);
-      color: var(--bg0);
-      box-shadow: 0 0 20px rgba(0,255,149,.25),
-                  0 4px 16px rgba(0,0,0,.4);
-    }
-    .btn-primary:hover {
-      box-shadow: 0 0 32px rgba(0,255,149,.4),
-                  0 4px 20px rgba(0,0,0,.5);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text2);
-      border: 1px solid var(--dim);
-      font-size: 12px;
-      font-family: var(--font-body);
-      padding: 10px 20px;
-    }
-
-    /* Install banner */
-    #install-banner {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      background: var(--bg1);
-      border: 1px solid var(--dim);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      width: 100%;
-      max-width: 360px;
-    }
-    #install-banner.visible { display: flex; }
-    #install-banner p { font-size: 12px; color: var(--text2); flex: 1; }
-    #install-banner button {
-      background: var(--phosphor);
-      color: var(--bg0);
-      border: none;
-      border-radius: 4px;
-      padding: 7px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       SCREEN 2 – COUNTDOWN
-    ══════════════════════════════════════════════════════════════ */
-    #screen-countdown {
-      background: var(--bg0);
-      gap: 0;
-    }
-
-    .countdown-eyebrow {
-      font-family: var(--font-pixel);
-      font-size: 10px;
-      color: var(--text2);
-      letter-spacing: .18em;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-
-    #countdown-number {
-      font-family: var(--font-pixel);
-      font-size: clamp(120px, 35vw, 200px);
-      color: var(--phosphor);
-      line-height: 1;
-      text-align: center;
-      text-shadow:
-        0 0 12px var(--phosphor),
-        0 0 40px var(--phosphor),
-        0 0 80px var(--phosphor2);
-      animation: crt-flicker 4s infinite;
-      will-change: transform, opacity;
-    }
-    #countdown-number.flash {
-      animation: countdown-flash .35s ease-out forwards, crt-flicker 4s infinite;
-    }
-
-    @keyframes countdown-flash {
-      0%   { transform: scale(1.4); opacity: 1; }
-      40%  { transform: scale(0.92); opacity: .9; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes crt-flicker {
-      0%,100% { opacity: 1; }
-      97%     { opacity: 1; }
-      97.5%   { opacity: .85; }
-      98%     { opacity: 1; }
-      99%     { opacity: .92; }
-      99.5%   { opacity: 1; }
-    }
-
-    .countdown-hint {
-      margin-top: 28px;
-      font-size: 12px;
-      color: var(--text2);
-      font-family: var(--font-pixel);
-      letter-spacing: .1em;
-      text-align: center;
-    }
-
-    /* Progress bar */
-    .countdown-bar {
-      margin-top: 40px;
-      width: min(280px, 80vw);
-      height: 4px;
-      background: var(--bg2);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-    #countdown-progress {
-      height: 100%;
-      background: var(--phosphor);
-      box-shadow: 0 0 8px var(--phosphor);
-      border-radius: 2px;
-      transition: width .9s linear;
-    }
-
-    /* GO! burst */
-    #go-burst {
-      display: none;
-      font-family: var(--font-pixel);
-      font-size: clamp(80px, 22vw, 140px);
-      color: var(--gold);
-      text-shadow:
-        0 0 12px var(--gold),
-        0 0 40px #ffa500,
-        0 0 80px #ff6600;
-      animation: go-pop .5s cubic-bezier(.17,.67,.35,1.3) forwards;
-    }
-    @keyframes go-pop {
-      0%  { transform: scale(0.4); opacity: 0; }
-      60% { transform: scale(1.15); }
-      100%{ transform: scale(1); opacity: 1; }
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       SCREEN 3 – PLAYING (black cover)
-    ══════════════════════════════════════════════════════════════ */
-    #screen-playing {
-      background: #000;
-      gap: 24px;
-      flex-direction: column;
-    }
-
-    .playing-icon {
-      font-size: 72px;
-      animation: pulse-play 1.4s ease-in-out infinite;
-      filter: drop-shadow(0 0 20px var(--phosphor));
-    }
-    @keyframes pulse-play {
-      0%,100% { transform: scale(1); filter: drop-shadow(0 0 12px var(--phosphor)); }
-      50%     { transform: scale(1.08); filter: drop-shadow(0 0 28px var(--phosphor)); }
-    }
-
-    /* Equalizer bars */
-    .eq {
-      display: flex;
-      align-items: flex-end;
-      gap: 5px;
-      height: 48px;
-    }
-    .eq-bar {
-      width: 8px;
-      background: var(--phosphor);
-      border-radius: 3px 3px 0 0;
-      box-shadow: 0 0 6px var(--phosphor);
-      animation: eq-bounce var(--dur, 0.9s) ease-in-out infinite alternate;
-    }
-    .eq-bar:nth-child(1){ --dur:.7s;  height:30%; }
-    .eq-bar:nth-child(2){ --dur:.55s; height:70%; }
-    .eq-bar:nth-child(3){ --dur:.9s;  height:50%; }
-    .eq-bar:nth-child(4){ --dur:.65s; height:90%; }
-    .eq-bar:nth-child(5){ --dur:.8s;  height:45%; }
-    .eq-bar:nth-child(6){ --dur:.45s; height:80%; }
-    .eq-bar:nth-child(7){ --dur:.7s;  height:30%; }
-    @keyframes eq-bounce {
-      from { transform: scaleY(.25); }
-      to   { transform: scaleY(1); }
-    }
-
-    .playing-title {
-      font-family: var(--font-pixel);
-      font-size: clamp(16px, 4.5vw, 22px);
-      color: var(--phosphor);
-      letter-spacing: .1em;
-      text-align: center;
-      text-shadow:
-        0 0 8px var(--phosphor),
-        0 0 24px var(--phosphor2);
-    }
-
-    .playing-hint {
-      font-size: 13px;
-      color: #444;
-      text-align: center;
-      max-width: 280px;
-      line-height: 1.6;
-    }
-
-    .spotify-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #1db954;
-      color: #000;
-      border: none;
-      border-radius: 30px;
-      padding: 14px 28px;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-      transition: transform .1s, filter .2s;
-      box-shadow: 0 0 24px rgba(29,185,84,.35);
-    }
-    .spotify-btn:active { transform: scale(.96); }
-    .spotify-btn:hover { filter: brightness(1.1); }
-    .spotify-btn svg { width: 22px; height: 22px; }
-
-    /* Secret "Fertig" – bottom center, very low contrast */
-    #btn-done {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: transparent;
-      border: 1px solid #1a1a1a;
-      color: #1a1a1a;
-      border-radius: 20px;
-      padding: 8px 20px;
-      font-size: 11px;
-      cursor: pointer;
-      font-family: var(--font-body);
-      transition: border-color .3s, color .3s;
-      z-index: 100;
-    }
-    #btn-done:hover, #btn-done:active {
-      border-color: #444;
-      color: #444;
-    }
-
-    /* ══════════════════════════════════════════════════════════════
-       SCREEN 4 – MANUAL QR (test mode)
-    ══════════════════════════════════════════════════════════════ */
-    #screen-manual {
-      background: var(--bg0);
-      gap: 20px;
-    }
-    .back-btn {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      background: transparent;
-      border: none;
-      color: var(--text2);
-      font-size: 22px;
-      cursor: pointer;
-      padding: 8px;
-    }
-    .manual-title {
-      font-family: var(--font-pixel);
-      font-size: 12px;
-      color: var(--phosphor);
-      letter-spacing: .12em;
-      text-align: center;
-      margin-bottom: 4px;
-    }
-
-    /* ── Responsive small phones ─────────────────────────────────── */
-    @media (max-height: 650px) {
-      .gamepad { font-size: 42px; }
-      .logo-mark { font-size: 18px; }
-      #screen-home { gap: 16px; }
-      .btn { padding: 13px 20px; }
-      #countdown-number { font-size: clamp(80px, 28vw, 150px); }
-    }
-  </style>
+/* ── INSTALL BANNER ── */
+#install-banner{display:none;align-items:center;gap:12px;background:var(--bg1);
+  border:1px solid var(--dim);border-radius:var(--r);padding:11px 14px;
+  width:100%;max-width:340px;}
+#install-banner.show{display:flex;}
+#install-banner p{font-size:11px;color:var(--text2);flex:1;}
+#install-banner button{background:var(--ph);color:var(--bg0);border:none;border-radius:5px;
+  padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}
+</style>
 </head>
 <body>
 
-<!-- ══ SCREEN: HOME ══════════════════════════════════════════════ -->
+<!-- ══ HOME ══════════════════════════════════════════════════════ -->
 <section id="screen-home" class="screen active">
   <div class="gamepad">🎮</div>
-
   <div>
-    <p class="logo-mark">HITSTER</p>
+    <p class="logo">HITSTER</p>
     <p class="logo-sub">VIDEO GAME EDITION</p>
   </div>
-
-  <p class="home-desc">
-    Scanne den QR-Code auf der Rückseite einer Spielkarte,
-    um die Musik zu starten – ohne dass du das Spiel siehst.
-  </p>
-
   <div class="divider"></div>
-
-  <!-- Manual URL entry for testing -->
-  <div class="input-group">
-    <span class="input-label">🔗 SPOTIFY-LINK MANUELL EINGEBEN (TEST)</span>
-    <input
-      id="url-input"
-      class="url-input"
-      type="url"
-      inputmode="url"
-      autocomplete="off"
-      placeholder="https://open.spotify.com/search/..."
-    >
-    <button class="btn btn-primary" onclick="startFromInput()">
-      ▶ MUSIK STARTEN
-    </button>
-  </div>
-
+  <button class="btn btn-primary" onclick="openScanner()">
+    📷 &nbsp;QR-CODE SCANNEN
+  </button>
+  <button class="btn btn-ghost" onclick="showScreen('manual')">
+    🔗 &nbsp;Spotify-Link manuell eingeben
+  </button>
   <div id="install-banner">
-    <p>Als App installieren für schnelleren Zugriff</p>
+    <p>Als App auf dem Homescreen installieren</p>
     <button id="install-btn">Installieren</button>
   </div>
-
-  <p style="font-size:10px; color: var(--text2); text-align:center; max-width:280px;">
-    QR-Codes auf den Spielkarten öffnen diese App automatisch
-    und starten die Musik direkt.
-  </p>
 </section>
 
-<!-- ══ SCREEN: COUNTDOWN ═════════════════════════════════════════ -->
+<!-- ══ SCANNER ═══════════════════════════════════════════════════ -->
+<section id="screen-scanner" class="screen">
+  <div class="scanner-bar">
+    <button class="back" style="position:relative;top:0;left:0" onclick="closeScanner()">←</button>
+    <p>QR-CODE SCANNEN</p>
+  </div>
+  <div class="vf">
+    <video id="scan-video" autoplay playsinline muted></video>
+    <canvas id="scan-canvas"></canvas>
+    <div class="sframe">
+      <div class="c c-tl"></div><div class="c c-tr"></div>
+      <div class="c c-bl"></div><div class="c c-br"></div>
+      <div class="sline"></div>
+    </div>
+  </div>
+  <div class="scanner-bottom">
+    <p id="scan-status">Karte in den Rahmen halten</p>
+    <p class="perm-hint" id="perm-hint">
+      Kamerazugriff verweigert –
+      <a href="#" onclick="showScreen('perm');return false;">Hilfe &amp; Anleitung</a>
+    </p>
+  </div>
+</section>
+
+<!-- ══ COUNTDOWN ═════════════════════════════════════════════════ -->
 <section id="screen-countdown" class="screen">
-  <p class="countdown-eyebrow">NICHT HINSCHAUEN</p>
-
-  <div id="countdown-number">3</div>
-  <div id="go-burst">GO!</div>
-
-  <p class="countdown-hint" id="countdown-sub">lädt Musik...</p>
-
-  <div class="countdown-bar">
-    <div id="countdown-progress" style="width:100%"></div>
-  </div>
+  <p class="eyebrow">NICHT HINSCHAUEN</p>
+  <div id="cnt-num">3</div>
+  <div id="cnt-go">GO!</div>
+  <p id="cnt-sub"></p>
+  <div class="prog-wrap"><div id="cnt-prog" style="width:100%"></div></div>
 </section>
 
-<!-- ══ SCREEN: PLAYING ═══════════════════════════════════════════ -->
-<section id="screen-playing" class="screen">
+<!-- ══ LAUNCH ════════════════════════════════════════════════════ -->
+<section id="screen-launch" class="screen">
   <div class="eq" aria-hidden="true">
-    <div class="eq-bar"></div><div class="eq-bar"></div>
-    <div class="eq-bar"></div><div class="eq-bar"></div>
-    <div class="eq-bar"></div><div class="eq-bar"></div>
-    <div class="eq-bar"></div>
+    <div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div>
+    <div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div>
+    <div class="eq-b"></div>
   </div>
-
-  <p class="playing-title glow">MUSIK LÄUFT</p>
-
-  <p class="playing-hint">
-    📱 Bildschirm nach unten legen<br>
-    oder Handy hinlegen
+  <p class="launch-title">SPOTIFY STARTEN</p>
+  <p class="launch-sub">
+    Tippe auf den Button – dann sofort<br>
+    Bildschirm nach unten legen 🙈
   </p>
-
-  <button class="spotify-btn" id="spotify-open-btn" onclick="openSpotify()">
-    <svg viewBox="0 0 168 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <button class="spt-btn" id="spt-btn" onclick="openSpotify()">
+    <svg viewBox="0 0 168 168" xmlns="http://www.w3.org/2000/svg">
       <circle cx="84" cy="84" r="84" fill="#1DB954"/>
       <path d="M120.6 117.8c-1.6 2.6-5 3.4-7.6 1.8-20.8-12.7-47-15.6-77.8-8.5-2.9.7-5.8-1.1-6.5-4-.7-2.9 1.1-5.8 4-6.5 33.8-7.7 62.7-4.4 86.1 9.6 2.6 1.6 3.4 5 1.8 7.6zm10.2-22.7c-2 3.3-6.3 4.3-9.5 2.3-23.8-14.6-60.1-18.8-88.3-10.3-3.6 1.1-7.4-.9-8.5-4.5-1.1-3.6.9-7.4 4.5-8.5 32.2-9.7 72.1-5 99.5 11.5 3.2 2 4.3 6.3 2.3 9.5zm.9-23.7c-28.6-17-75.8-18.5-103.1-10.2-4.3 1.3-8.9-1.1-10.2-5.5-1.3-4.3 1.1-8.9 5.5-10.2 31.3-9.5 83.3-7.7 116.3 11.8 3.9 2.3 5.2 7.3 2.9 11.2-2.3 3.9-7.3 5.2-11.4 2.9z" fill="#000"/>
     </svg>
     In Spotify öffnen
   </button>
-
-  <button id="btn-done" onclick="goHome()">Runde beendet</button>
+  <p class="launch-note">
+    Spotify nicht installiert? →
+    <a href="https://www.spotify.com/download" target="_blank">spotify.com/download</a>
+  </p>
+  <button id="btn-reset" onclick="goHome()">↺ &nbsp;Neue Runde</button>
 </section>
 
-<!-- ══ SCREEN: MANUAL QR TEST ════════════════════════════════════ -->
-<section id="screen-manual" class="screen" style="position:relative;">
-  <button class="back-btn" onclick="showScreen('home')">←</button>
+<!-- ══ MANUAL ════════════════════════════════════════════════════ -->
+<section id="screen-manual" class="screen">
+  <button class="back" onclick="showScreen('home')">←</button>
   <p class="manual-title">LINK EINGEBEN</p>
-  <p style="font-size:12px; color:var(--text2); text-align:center; max-width:300px;">
-    Füge einen Spotify-Suchlink ein oder wähle ein Beispiel:
+  <p style="font-size:12px;color:var(--text2);text-align:center;max-width:300px;line-height:1.6">
+    Spotify-Suchlink aus der Excel-Tabelle einfügen:
   </p>
+  <input id="manual-url" class="url-inp" type="url" inputmode="url" autocomplete="off"
+         placeholder="https://open.spotify.com/search/...">
+  <button class="btn btn-primary" onclick="startFromManual()">▶ &nbsp;START</button>
+</section>
+
+<!-- ══ PERMISSIONS HELP ══════════════════════════════════════════ -->
+<section id="screen-perm" class="screen">
+  <button class="back" onclick="showScreen('home')">←</button>
+  <p class="perm-title">KAMERA-BERECHTIGUNG</p>
+  <p style="font-size:12px;color:var(--text2);text-align:center;max-width:320px;margin-bottom:16px;line-height:1.6">
+    Für den integrierten QR-Scanner braucht die App Zugriff auf die Kamera.
+  </p>
+
+  <div class="perm-section">
+    <h3>🍎 iOS / iPhone</h3>
+    <div class="perm-step"><div class="perm-step-n">1</div><div>
+      iPhone <strong>Einstellungen</strong> öffnen (nicht Safari-Einstellungen)</div></div>
+    <div class="perm-step"><div class="perm-step-n">2</div><div>
+      Runterscrollen → <strong>Apps</strong> → <strong>Safari</strong> tippen</div></div>
+    <div class="perm-step"><div class="perm-step-n">3</div><div>
+      Unter „Einstellungen für Websites" → <strong>Kamera</strong> → <strong>Erlauben</strong> wählen</div></div>
+    <div class="perm-step"><div class="perm-step-n">4</div><div>
+      Zurück zur App, Scanner erneut starten</div></div>
+    <div style="font-size:11px;color:var(--text2);margin-top:8px;line-height:1.5;
+      padding:8px;background:var(--bg2);border-radius:5px;">
+      💡 Bei installierter Home-Screen-App: Einstellungen → 
+      Apps → ganz nach unten scrollen → <strong>Hitster Games</strong> → Kamera: Erlauben
+    </div>
+  </div>
+
+  <div class="perm-section">
+    <h3>🤖 Android</h3>
+    <div class="perm-step"><div class="perm-step-n">1</div><div>
+      <strong>Einstellungen</strong> → <strong>Apps</strong> öffnen</div></div>
+    <div class="perm-step"><div class="perm-step-n">2</div><div>
+      <strong>Chrome</strong> (oder Standard-Browser) antippen</div></div>
+    <div class="perm-step"><div class="perm-step-n">3</div><div>
+      <strong>Berechtigungen</strong> → <strong>Kamera</strong> → <strong>Beim Verwenden erlauben</strong></div></div>
+    <div class="perm-step"><div class="perm-step-n">4</div><div>
+      Bei installierter PWA: Einstellungen → Apps → <strong>Hitster Games</strong> →
+      Berechtigungen → Kamera: Erlauben</div></div>
+    <div class="perm-step"><div class="perm-step-n">5</div><div>
+      Zurück zur App, Scanner erneut starten</div></div>
+  </div>
+
+  <button class="btn btn-primary" onclick="openScanner()">
+    📷 &nbsp;Scanner erneut versuchen
+  </button>
 </section>
 
 <script>
-// ── State ─────────────────────────────────────────────────────────
-let currentSpotifyUrl = '';
-let countdownTimer    = null;
-let wakeLock          = null;
-let deferredPrompt    = null;
+// ── STATE ─────────────────────────────────────────────────────────────────
+let spotifyUrl   = '';
+let cameraStream = null;
+let scanTimer    = null;
+let isScanning   = false;
+let wakeLock     = null;
+let deferredPWA  = null;
 
-// ── Screen switching ──────────────────────────────────────────────
+// Native barcode detector (Android Chrome)
+let nativeDetector = null;
+if ('BarcodeDetector' in window) {
+  BarcodeDetector.getSupportedFormats().then(fmts => {
+    if (fmts.includes('qr_code'))
+      nativeDetector = new BarcodeDetector({ formats: ['qr_code'] });
+  }).catch(() => {});
+}
+
+// ── SCREENS ───────────────────────────────────────────────────────────────
 function showScreen(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + name).classList.add('active');
 }
 
-// ── PWA Install ───────────────────────────────────────────────────
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('install-banner').classList.add('visible');
-});
-document.getElementById('install-btn')?.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const result = await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById('install-banner').classList.remove('visible');
-});
-
-// ── Wake Lock (keeps screen on during music) ──────────────────────
-async function requestWakeLock() {
+// ── AUDIO / HAPTIC ────────────────────────────────────────────────────────
+let audioCtx;
+function ac() { return (audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)()); }
+function beep(freq, dur = .13, vol = .3, type = 'sine') {
   try {
-    if ('wakeLock' in navigator) {
-      wakeLock = await navigator.wakeLock.request('screen');
-    }
-  } catch (_) {}
-}
-async function releaseWakeLock() {
-  try { if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (_) {}
-}
-
-// ── Web Audio beeps ───────────────────────────────────────────────
-let audioCtx = null;
-function getAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
-}
-function beep(freq = 440, dur = 0.12, vol = 0.35, type = 'sine') {
-  try {
-    const ctx = getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    gain.gain.setValueAtTime(vol, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + dur + 0.02);
-  } catch (_) {}
+    const ctx = ac(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + dur);
+    o.start(); o.stop(ctx.currentTime + dur + .02);
+  } catch {}
 }
 function beepGo() {
+  [523,659,784,1047].forEach((f,i) => setTimeout(() => beep(f,.18,.32,'triangle'), i*90));
+}
+function buzz(p=[30]) { try { navigator.vibrate(p); } catch {} }
+
+// ── WAKE LOCK ─────────────────────────────────────────────────────────────
+async function wakeOn()  { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch {} }
+async function wakeOff() { try { if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch {} }
+
+// ── PWA INSTALL ───────────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPWA = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPWA) return;
+  deferredPWA.prompt();
+  await deferredPWA.userChoice;
+  deferredPWA = null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// ── SCANNER ───────────────────────────────────────────────────────────────
+async function openScanner() {
+  try { ac().resume(); } catch {}
+  showScreen('scanner');
+  setScanStatus('Kamera wird gestartet…', '');
+  document.getElementById('perm-hint').style.display = 'none';
+
+  const video   = document.getElementById('scan-video');
+  const canvas  = document.getElementById('scan-canvas');
+  const ctx2d   = canvas.getContext('2d', { willReadFrequently: true });
+
+  // Stop any previous stream
+  stopCamera();
+
   try {
-    const ctx = getAudioCtx();
-    [523, 659, 784, 1047].forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.09);
-      gain.gain.setValueAtTime(0.35, ctx.currentTime + i * 0.09);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.18);
-      osc.start(ctx.currentTime + i * 0.09);
-      osc.stop(ctx.currentTime + i * 0.09 + 0.22);
-    });
-  } catch (_) {}
+    let constraints = { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } } };
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+    } catch {
+      // Fallback: any camera
+      cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    }
+    video.srcObject = cameraStream;
+    await video.play();
+    setScanStatus('Karte in den Rahmen halten', '');
+    isScanning = true;
+
+    scanTimer = setInterval(() => {
+      if (!isScanning || video.readyState < 2 || !video.videoWidth) return;
+      let result = null;
+
+      if (nativeDetector) {
+        // Native (Android Chrome) – async, fire-and-forget per tick
+        nativeDetector.detect(video).then(codes => {
+          if (codes[0]?.rawValue) handleQR(codes[0].rawValue);
+        }).catch(() => {});
+      } else if (typeof jsQR === 'function') {
+        // jsQR fallback (iOS, Firefox, others)
+        const w = video.videoWidth, h = video.videoHeight;
+        canvas.width = w; canvas.height = h;
+        ctx2d.drawImage(video, 0, 0, w, h);
+        const img = ctx2d.getImageData(0, 0, w, h);
+        const code = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+        if (code?.data) handleQR(code.data);
+      }
+    }, 200); // 5 scans/sec – good balance of speed & battery
+
+  } catch (err) {
+    setScanStatus('Kein Kamerazugriff', 'warn');
+    document.getElementById('perm-hint').style.display = 'block';
+  }
 }
 
-// ── Haptic ────────────────────────────────────────────────────────
-function buzz(pattern = [30]) {
-  try { navigator.vibrate(pattern); } catch (_) {}
+function closeScanner() {
+  stopCamera();
+  showScreen('home');
+}
+function stopCamera() {
+  isScanning = false;
+  clearInterval(scanTimer);
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+  const v = document.getElementById('scan-video');
+  if (v) v.srcObject = null;
 }
 
-// ── Countdown logic ───────────────────────────────────────────────
-function startCountdown(spotifyUrl) {
-  currentSpotifyUrl = spotifyUrl;
+function handleQR(raw) {
+  const url = extractSpotify(raw);
+  if (!url) {
+    setScanStatus('Kein Hitster-Code – bitte erneut versuchen', 'warn');
+    setTimeout(() => setScanStatus('Karte in den Rahmen halten', ''), 1800);
+    return;
+  }
+  // Found valid code!
+  isScanning = false;
+  clearInterval(scanTimer);
+  setScanStatus('Code erkannt! ✓', 'ok');
+  buzz([20, 30, 20]); beep(880, .1);
+  setTimeout(() => { stopCamera(); startCountdown(url); }, 300);
+}
+
+function setScanStatus(txt, cls) {
+  const el = document.getElementById('scan-status');
+  el.textContent = txt;
+  el.className = cls ? `${cls}` : '';
+}
+
+function extractSpotify(raw) {
+  // Direct spotify: URI
+  if (/^spotify:/.test(raw)) return raw;
+  try {
+    const u = new URL(raw);
+    // Our app URL with ?s= param
+    if (u.hostname === 'htstr.github.io') {
+      const s = u.searchParams.get('s');
+      if (s) return decodeURIComponent(s);
+    }
+    // Direct Spotify URL
+    if (u.hostname.includes('spotify.com')) return raw;
+  } catch {}
+  return null;
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────────────────────────
+function startCountdown(url) {
+  spotifyUrl = url;
   showScreen('countdown');
-  requestWakeLock();
+  wakeOn();
 
-  const numEl  = document.getElementById('countdown-number');
-  const subEl  = document.getElementById('countdown-sub');
-  const progEl = document.getElementById('countdown-progress');
-  const goEl   = document.getElementById('go-burst');
+  const numEl  = document.getElementById('cnt-num');
+  const goEl   = document.getElementById('cnt-go');
+  const subEl  = document.getElementById('cnt-sub');
+  const progEl = document.getElementById('cnt-prog');
 
   goEl.style.display = 'none';
   numEl.style.display = '';
-  progEl.style.width  = '100%';
-  progEl.style.transition = '';
+  progEl.style.transition = 'none';
+  progEl.style.width = '100%';
 
-  let count = 3;
-
-  // Colour ramp: 3→white, 2→yellow, 1→orange-red
-  const colours = { 3: '#c8d0e7', 2: '#ffd700', 1: '#ff3d71' };
+  const cols = { 3: '#c8d0e7', 2: '#ffd700', 1: '#ff3d71' };
+  const subs = { 3: 'nicht hinschauen!', 2: 'gleich geht's los…', 1: 'Augen zu! 🙈' };
+  let n = 3;
 
   function tick() {
-    if (count > 0) {
-      numEl.textContent = count;
-      numEl.style.color = colours[count] || 'var(--phosphor)';
-      numEl.style.textShadow = count === 1
-        ? '0 0 12px var(--danger), 0 0 40px var(--danger)'
-        : count === 2
-          ? '0 0 12px var(--gold), 0 0 40px var(--gold)'
-          : '0 0 12px var(--phosphor), 0 0 40px var(--phosphor2)';
-
-      // Flash animation
-      numEl.classList.remove('flash');
-      void numEl.offsetWidth; // reflow
-      numEl.classList.add('flash');
-
-      beep(count === 1 ? 880 : count === 2 ? 660 : 520, 0.14, 0.35);
-      buzz([25]);
-
-      subEl.textContent = count === 3 ? 'nicht hinschauen!'
-                         : count === 2 ? 'gleich gehts los...'
-                         : 'Augen zu! 🙈';
-
-      // Shrink progress bar
+    if (n > 0) {
+      numEl.textContent = n;
+      numEl.style.color = cols[n];
+      numEl.style.textShadow = n === 1
+        ? '0 0 12px var(--danger),0 0 40px var(--danger)'
+        : n === 2
+          ? '0 0 12px var(--gold),0 0 40px var(--gold)'
+          : '0 0 12px var(--ph),0 0 40px var(--ph2)';
+      numEl.classList.remove('flash'); void numEl.offsetWidth; numEl.classList.add('flash');
+      subEl.textContent = subs[n];
+      beep(n === 1 ? 880 : n === 2 ? 660 : 520);
+      buzz([22]);
       requestAnimationFrame(() => {
-        progEl.style.transition = `width ${count === 3 ? 0.95 : 0.95}s linear`;
-        progEl.style.width = ((count - 1) / 3 * 100) + '%';
+        progEl.style.transition = 'width 1s linear';
+        progEl.style.width = ((n - 1) / 3 * 100) + '%';
       });
-
-      count--;
-      countdownTimer = setTimeout(tick, 1000);
+      n--;
+      setTimeout(tick, 1000);
     } else {
       // GO!
       numEl.style.display = 'none';
-      goEl.style.display   = '';
-      progEl.style.width   = '0%';
-      subEl.textContent    = '';
-      beepGo();
-      buzz([20, 40, 20, 40, 80]);
-
-      setTimeout(() => {
-        goEl.style.display = 'none';
-        showPlayingScreen();
-      }, 900);
+      goEl.style.display = '';
+      subEl.textContent = '';
+      progEl.style.width = '0%';
+      beepGo(); buzz([15, 30, 15, 30, 60]);
+      setTimeout(showLaunch, 850);
     }
   }
-
-  // Tiny delay so AudioContext resumes after user gesture
   setTimeout(tick, 120);
 }
 
-// ── Playing screen ────────────────────────────────────────────────
-function showPlayingScreen() {
-  showScreen('playing');
-  updateSpotifyBtn();
-  // We keep wake lock active so screen stays on
-}
-
-function updateSpotifyBtn() {
-  const btn = document.getElementById('spotify-open-btn');
-  if (currentSpotifyUrl) {
-    btn.style.display = 'flex';
-  } else {
-    btn.style.display = 'none';
-  }
+// ── LAUNCH / SPOTIFY ──────────────────────────────────────────────────────
+function showLaunch() {
+  showScreen('launch');
+  const btn = document.getElementById('spt-btn');
+  btn.disabled = false;
+  btn.innerHTML = `
+    <svg viewBox="0 0 168 168" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="84" cy="84" r="84" fill="#1DB954"/>
+      <path d="M120.6 117.8c-1.6 2.6-5 3.4-7.6 1.8-20.8-12.7-47-15.6-77.8-8.5-2.9.7-5.8-1.1-6.5-4-.7-2.9 1.1-5.8 4-6.5 33.8-7.7 62.7-4.4 86.1 9.6 2.6 1.6 3.4 5 1.8 7.6zm10.2-22.7c-2 3.3-6.3 4.3-9.5 2.3-23.8-14.6-60.1-18.8-88.3-10.3-3.6 1.1-7.4-.9-8.5-4.5-1.1-3.6.9-7.4 4.5-8.5 32.2-9.7 72.1-5 99.5 11.5 3.2 2 4.3 6.3 2.3 9.5zm.9-23.7c-28.6-17-75.8-18.5-103.1-10.2-4.3 1.3-8.9-1.1-10.2-5.5-1.3-4.3 1.1-8.9 5.5-10.2 31.3-9.5 83.3-7.7 116.3 11.8 3.9 2.3 5.2 7.3 2.9 11.2-2.3 3.9-7.3 5.2-11.4 2.9z" fill="#000"/>
+    </svg>
+    In Spotify öffnen`;
 }
 
 function openSpotify() {
-  if (!currentSpotifyUrl) return;
-  // Try to open Spotify in the same tab – works best on mobile
-  // If Spotify app is installed, the OS intercepts the https://open.spotify.com URL
-  window.location.href = currentSpotifyUrl;
+  if (!spotifyUrl) return;
+  const btn = document.getElementById('spt-btn');
+  btn.disabled = true;
+  btn.innerHTML = '⏳ &nbsp;Öffnet Spotify…';
+  buzz([20]);
+  // Direct navigation = user gesture = allowed on iOS + Android
+  // iOS will intercept open.spotify.com links and offer to open the Spotify app
+  // Android Chrome also intercepts these for the installed app
+  window.location.href = spotifyUrl;
 }
 
 function goHome() {
-  clearTimeout(countdownTimer);
-  releaseWakeLock();
-  currentSpotifyUrl = '';
-  document.getElementById('url-input').value = '';
+  wakeOff();
+  spotifyUrl = '';
   showScreen('home');
 }
 
-// ── Input from home screen ────────────────────────────────────────
-function startFromInput() {
-  // Wake up AudioContext on user gesture (iOS requires this)
-  try { getAudioCtx().resume(); } catch (_) {}
-  const url = document.getElementById('url-input').value.trim();
-  if (!url) {
-    document.getElementById('url-input').focus();
-    return;
-  }
+// ── MANUAL INPUT ──────────────────────────────────────────────────────────
+function startFromManual() {
+  try { ac().resume(); } catch {}
+  const url = document.getElementById('manual-url').value.trim();
+  if (!url) { document.getElementById('manual-url').focus(); return; }
   startCountdown(url);
 }
-
-// Allow Enter key in input
-document.getElementById('url-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') startFromInput();
+document.getElementById('manual-url').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startFromManual();
 });
 
-// ── Auto-start from URL parameter ────────────────────────────────
+// ── AUTO-START FROM URL PARAM ─────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
-  const params = new URLSearchParams(window.location.search);
-  const s = params.get('s');
-  if (s) {
-    // Decode and start automatically
-    // We show home screen first, then auto-trigger after 300ms
-    // (AudioContext needs a user gesture on iOS – limitation we note in instructions)
-    const decoded = decodeURIComponent(s);
-    document.getElementById('url-input').value = decoded;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-    // On Android & desktop, we can auto-start
-    // On iOS Safari, AudioContext needs user gesture first
-    const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
-    if (isIOS) {
-      // Show a big "Start" overlay instead of auto-counting
-      showIOSStartPrompt(decoded);
-    } else {
-      // Small delay, then auto-start (works on Android/desktop)
-      setTimeout(() => startCountdown(decoded), 400);
-    }
-  }
+  const s = new URLSearchParams(location.search).get('s');
+  if (!s) return;
 
-  // Register service worker
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+  const url = decodeURIComponent(s);
+  document.getElementById('manual-url').value = url;
+
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+  if (isIOS) {
+    // iOS needs a real tap to start AudioContext – show a large START overlay
+    const ov = document.createElement('div');
+    Object.assign(ov.style, {
+      position:'fixed',inset:'0',background:'var(--bg0)',
+      display:'flex',flexDirection:'column',alignItems:'center',
+      justifyContent:'center',gap:'28px',zIndex:'8000',padding:'32px',
+      fontFamily:'var(--body)'
+    });
+    ov.innerHTML = `
+      <div style="font-size:68px;animation:float 3s ease-in-out infinite;
+        filter:drop-shadow(0 0 10px var(--ph))">🎮</div>
+      <p style="font-family:var(--pixel);font-size:12px;color:var(--ph);
+        text-align:center;letter-spacing:.1em;text-shadow:0 0 16px var(--ph)">BEREIT?</p>
+      <p style="font-size:13px;color:var(--text2);text-align:center;
+        max-width:280px;line-height:1.65">
+        Karte mit dem QR-Code nach oben halten –<br>
+        die anderen sehen die Vorderseite.
+      </p>
+      <button style="background:var(--ph);color:var(--bg0);border:none;border-radius:8px;
+        padding:18px 52px;font-family:var(--pixel);font-size:13px;letter-spacing:.1em;
+        cursor:pointer;box-shadow:0 0 28px rgba(0,255,149,.35);"
+        onclick="this.parentElement.remove();startCountdown('${url.replace(/'/g, "\\'")}')">
+        ▶ &nbsp;START
+      </button>`;
+    document.body.appendChild(ov);
+  } else {
+    setTimeout(() => startCountdown(url), 350);
   }
 });
-
-// ── iOS: needs a tap to start ─────────────────────────────────────
-function showIOSStartPrompt(url) {
-  // Overlay the home screen with a single large start button
-  const overlay = document.createElement('div');
-  overlay.id = 'ios-prompt';
-  Object.assign(overlay.style, {
-    position: 'fixed', inset: '0', background: 'var(--bg0)',
-    display: 'flex', flexDirection: 'column', alignItems: 'center',
-    justifyContent: 'center', gap: '28px', zIndex: '5000',
-    padding: '32px', fontFamily: 'var(--font-body)'
-  });
-  overlay.innerHTML = `
-    <div style="font-size:72px; animation: float 3s ease-in-out infinite">🎮</div>
-    <p style="font-family:var(--font-pixel); font-size:13px; color:var(--phosphor);
-              text-align:center; letter-spacing:.1em; text-shadow:0 0 16px var(--phosphor)">
-      BEREIT?
-    </p>
-    <p style="font-size:13px; color:var(--text2); text-align:center; max-width:280px; line-height:1.6">
-      Karte mit dem QR-Code nach oben halten – die anderen sehen die Vorderseite.
-      Dann tippen.
-    </p>
-    <button style="
-      background:var(--phosphor); color:var(--bg0); border:none;
-      border-radius:8px; padding:18px 48px; font-family:var(--font-pixel);
-      font-size:14px; letter-spacing:.1em; cursor:pointer;
-      box-shadow:0 0 28px rgba(0,255,149,.35);"
-      onclick="document.getElementById('ios-prompt').remove(); startCountdown('${url.replace(/'/g, "\\'")}')">
-      ▶ START
-    </button>
-  `;
-  document.body.appendChild(overlay);
-}
 </script>
 </body>
 </html>
